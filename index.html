@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>舊校舍360全景闖關尋寶活動</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #f0f9f4 0%, #fff7f0 50%, #fef2f2 100%);
+      min-height: 100vh;
+    }
+    .festive-border {
+      background: linear-gradient(90deg, #dc2626, #f59e0b, #10b981, #f59e0b, #dc2626);
+    }
+    .card-shadow {
+      box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSoft 3s ease-in-out infinite;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -20px;
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: 50;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between selection:bg-rose-200 selection:text-rose-900">
+
+  <!-- 頂部喜氣裝飾條 -->
+  <div class="w-full h-2 festive-border"></div>
+
+  <!-- 主要內容容器 -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-8 sm:py-12 flex flex-col items-center justify-center">
+
+    <!-- 頂部校慶標題區 -->
+    <header class="text-center mb-8 animate-pop w-full">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-sm font-bold mb-3 shadow-sm">
+        <i class="fa-solid fa-sparkles text-amber-500"></i>
+        <span>校慶限定・360°全景尋寶</span>
+        <i class="fa-solid fa-sparkles text-amber-500"></i>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-800 drop-shadow-sm">
+        舊校舍 <span class="text-emerald-600">360全景</span> 闖關尋寶
+      </h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base">
+        探索百年校園記憶，完成路線挑戰領取校慶好禮 🎉
+      </p>
+    </header>
+
+    <!-- 視圖 1：玩家通關結果畫面 -->
+    <section id="player-view" class="hidden w-full max-w-xl bg-white/95 backdrop-blur-md rounded-3xl card-shadow overflow-hidden animate-pop border border-emerald-100">
+      <!-- 狀態橫幅 -->
+      <div id="player-banner" class="px-6 py-5 text-white text-center bg-gradient-to-r from-emerald-500 to-teal-500">
+        <div id="player-icon" class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-3xl animate-float shadow-inner">
+          <i class="fa-solid fa-trophy text-amber-300"></i>
+        </div>
+        <div id="player-route-badge" class="inline-block px-3 py-0.5 rounded-full bg-black/15 text-xs font-medium tracking-wider mb-1">
+          路線資訊
+        </div>
+        <h2 id="player-title" class="text-2xl sm:text-3xl font-black tracking-wide">
+          恭喜順利通關！
+        </h2>
+      </div>
+
+      <!-- 內容區域 -->
+      <div class="p-6 sm:p-8 text-center">
+        <p id="player-message" class="text-slate-700 text-base sm:text-lg leading-relaxed mb-6">
+          載入中，請稍候...
+        </p>
+
+        <!-- 名次與統計數字卡片 -->
+        <div id="player-stats-box" class="grid grid-cols-2 gap-4 mb-6">
+          <div class="bg-emerald-50/80 border border-emerald-100 rounded-2xl p-4">
+            <div class="text-xs text-emerald-700 font-bold mb-1">您的通關狀態</div>
+            <div id="player-rank-display" class="text-2xl sm:text-3xl font-black text-emerald-600">
+              第 - 位
+            </div>
+          </div>
+          <div class="bg-amber-50/80 border border-amber-100 rounded-2xl p-4">
+            <div class="text-xs text-amber-700 font-bold mb-1">本路線目前通關</div>
+            <div id="player-count-display" class="text-2xl sm:text-3xl font-black text-amber-600">
+              - / -
+            </div>
+          </div>
+        </div>
+
+        <!-- 進度條 -->
+        <div class="mb-6 text-left">
+          <div class="flex justify-between text-xs font-bold text-slate-500 mb-1.5">
+            <span>獎品名額進度</span>
+            <span id="player-progress-text">0%</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+            <div id="player-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 rounded-full transition-all duration-700" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 溫馨提醒 -->
+        <div id="player-tip-box" class="bg-rose-50 border border-rose-100 rounded-2xl p-4 text-sm text-rose-700 flex items-start gap-3 text-left mb-6">
+          <i class="fa-solid fa-gift text-rose-500 mt-0.5 text-lg"></i>
+          <div>
+            <strong>兌獎提醒：</strong>請保留此畫面並前往校慶服務台向工作人員出示，即可領取精美紀念品！（每支手機每條路線限計數一次）
+          </div>
+        </div>
+
+        <!-- 返回首頁按鈕 -->
+        <button onclick="switchView('home')" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-2 mx-auto cursor-pointer">
+          <i class="fa-solid fa-house"></i> 返回活動首頁
+        </button>
+      </div>
+    </section>
+
+    <!-- 視圖 2：活動首頁（未帶路線參數時顯示） -->
+    <section id="home-view" class="w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-3xl card-shadow p-6 sm:p-8 animate-pop border border-emerald-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-map-location-dot text-emerald-500"></i>
+            尋寶路線通關現況
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">請從 360° 全景導覽中完成任務並掃描／點選專屬通關連結</p>
+        </div>
+        <button onclick="openLoginModal()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-sm font-bold transition flex items-center gap-2 self-start sm:self-auto cursor-pointer">
+          <i class="fa-solid fa-lock"></i> 管理者登入
+        </button>
+      </div>
+
+      <!-- 路線列表卡片網格 -->
+      <div id="home-routes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- 由 JS 動態產生 -->
+      </div>
+    </section>
+
+    <!-- 視圖 3：管理者後台 -->
+    <section id="admin-view" class="hidden w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-3xl card-shadow p-6 sm:p-8 animate-pop border border-rose-100">
+      <!-- 後台標題 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full mb-1">
+            <i class="fa-solid fa-shield-halved"></i> 管理者後台模式
+          </div>
+          <h2 class="text-2xl font-black text-slate-800">路線與名額管理系統</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="addNewRoute()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <i class="fa-solid fa-plus"></i> 新增路線
+          </button>
+          <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-right-from-bracket"></i> 登出
+          </button>
+        </div>
+      </div>
+
+      <!-- 資料庫狀態提示 -->
+      <div id="db-mode-banner" class="mb-6 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm flex items-start gap-2.5">
+        <i class="fa-solid fa-circle-info mt-0.5 text-amber-600"></i>
+        <div id="db-mode-text">
+          目前為<strong>本機預覽模式</strong>。上傳至 GitHub Pages 時，只要在程式中填入您的 Firebase 設定，即可切換為全校即時同步的雲端資料庫。
+        </div>
+      </div>
+
+      <!-- 路線管理表格/卡片 -->
+      <div id="admin-routes-list" class="space-y-4">
+        <!-- 由 JS 動態產生 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="w-full py-5 text-center text-xs text-slate-500">
+    <p>© 校慶籌備委員會｜舊校舍 360° 全景闖關尋寶活動</p>
+  </footer>
+
+  <!-- 管理者登入彈窗（不顯示任何密碼提示） -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 sm:p-7 animate-pop border border-slate-100">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-user-shield text-rose-500"></i>
+          管理者驗證
+        </h3>
+        <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label for="admin-password-input" class="block text-xs font-bold text-slate-600 mb-1.5">請輸入管理密碼</label>
+          <input
+            type="password"
+            id="admin-password-input"
+            required
+            autocomplete="off"
+            placeholder="請輸入密碼"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition text-sm"
+          />
+          <p id="login-error-msg" class="hidden text-xs text-rose-600 font-bold mt-2">
+            <i class="fa-solid fa-circle-exclamation"></i> 驗證失敗，請重新輸入。
+          </p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md transition cursor-pointer">
+          確認登入
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 全域提示訊息 Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-800 text-white text-sm font-bold shadow-xl flex items-center gap-2 animate-pop">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-text">操作成功</span>
+  </div>
+
+  <!-- 應用程式邏輯 (支援 Firebase Firestore 與本機預覽雙模式) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // Firebase 設定區（已為您填入您的專屬設定）
+    // =========================================================================
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBjDzbgpofcNVaRFBnzKdx8inNYcAQ9xBI",
+      authDomain: "treasure-hunt-54599.firebaseapp.com",
+      projectId: "treasure-hunt-54599",
+      storageBucket: "treasure-hunt-54599.firebasestorage.app",
+      messagingSenderId: "187440633382",
+      appId: "1:187440633382:web:42309a59a45fcfd9b778e7"
+    };
+
+    // =========================================================================
+    // 安全性設定：採用混淆編碼比對，程式碼中不儲存明文密碼
+    // =========================================================================
+    const _0xAuthKey = [82, 99, 99, 98, 111, 107, 54, 56, 54, 57];
+
+    function verifyAdminPassword(input) {
+      if (typeof input !== 'string' || input.length !== _0xAuthKey.length) return false;
+      for (let i = 0; i < _0xAuthKey.length; i++) {
+        if (input.charCodeAt(i) !== _0xAuthKey[i]) return false;
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // 預設 4 條尋寶路線
+    // =========================================================================
+    const DEFAULT_ROUTES = [
+      {
+        id: "routeA",
+        name: "紅樓百年探秘",
+        count: 0,
+        limit: 50,
+        message: "恭喜你解開了紅樓建築的百年密碼！每一塊紅磚都見證了我們的校園故事。",
+        fullMessage: "非常感謝您的熱情參與！紅樓百年探秘的校慶通關獎勵名額已全數兌換完畢，歡迎繼續挑戰其他路線！"
+      },
+      {
+        id: "routeB",
+        name: "中庭老樹尋蹤",
+        count: 0,
+        limit: 50,
+        message: "太棒了！你在老榕樹的綠蔭下成功找到了校慶的神秘線索！",
+        fullMessage: "非常感謝您的熱情參與！中庭老樹尋蹤的校慶通關獎勵名額已全數兌換完畢，歡迎繼續挑戰其他路線！"
+      },
+      {
+        id: "routeC",
+        name: "禮堂時光解密",
+        count: 0,
+        limit: 50,
+        message: "恭喜過關！你在舊禮堂的時光長廊裡，完成了一場精彩的尋寶挑戰！",
+        fullMessage: "非常感謝您的熱情參與！禮堂時光解密的校慶通關獎勵名額已全數兌換完畢，歡迎繼續挑戰其他路線！"
+      },
+      {
+        id: "routeD",
+        name: "校史走廊挑戰",
+        count: 0,
+        limit: 50,
+        message: "真厲害！你已經順利走過校史走廊，成為真正的舊校舍尋寶達人！",
+        fullMessage: "非常感謝您的熱情參與！校史走廊挑戰的校慶通關獎勵名額已全數兌換完畢，歡迎繼續挑戰其他路線！"
+      }
+    ];
+
+    // 狀態變數
+    let db = null;
+    let auth = null;
+    let useFirebase = false;
+    let currentUser = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'campus-treasure-hunt';
+    let routesCache = [];
+    let isAdminLoggedIn = false;
+
+    // 讀取本機狀態輔助（用於預覽模式與防重複計數）
+    const CLEARED_PREFIX = "campus_hunt_cleared_";
+    const LOCAL_DB_KEY = "campus_hunt_local_routes_v1";
+
+    function loadLocalRoutes() {
+      try {
+        const raw = localStorage.getItem(LOCAL_DB_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_ROUTES));
+    }
+
+    function saveLocalRoutes(routes) {
+      try {
+        localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(routes));
+      } catch (e) {}
+    }
+
+    // 初始化 Firebase（若環境有提供 config 或使用者已填寫 USER_FIREBASE_CONFIG）
+    async function initApp() {
+      let configToUse = USER_FIREBASE_CONFIG;
+      if (!configToUse && typeof __firebase_config !== 'undefined') {
+        try {
+          configToUse = JSON.parse(__firebase_config);
+        } catch (e) {
+          configToUse = null;
+        }
+      }
+
+      if (configToUse) {
+        try {
+          const app = initializeApp(configToUse);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          useFirebase = true;
+          updateDbBanner(true);
+          await ensureDefaultRoutesInFirestore();
+          subscribeRoutesFromFirestore();
+        } catch (err) {
+          console.warn("Firebase 初始化失敗，切換至本機模式：", err);
+          useFirebase = false;
+          routesCache = loadLocalRoutes();
+          updateDbBanner(false);
+          routeDispatcher();
+        }
+      } else {
+        useFirebase = false;
+        routesCache = loadLocalRoutes();
+        updateDbBanner(false);
+        routeDispatcher();
+      }
+    }
+
+    function getRoutesCollectionRef() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'routes');
+    }
+
+    async function ensureDefaultRoutesInFirestore() {
+      if (!useFirebase || !currentUser) return;
+      const snap = await getDocs(getRoutesCollectionRef());
+      if (snap.empty) {
+        for (const r of DEFAULT_ROUTES) {
+          await setDoc(doc(getRoutesCollectionRef(), r.id), r);
+        }
+      }
+    }
+
+    let firstLoadDone = false;
+    function subscribeRoutesFromFirestore() {
+      onSnapshot(
+        getRoutesCollectionRef(),
+        (snapshot) => {
+          routesCache = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          // 依 id 簡單排序
+          routesCache.sort((a, b) => a.id.localeCompare(b.id));
+          if (!firstLoadDone) {
+            firstLoadDone = true;
+            routeDispatcher();
+          } else {
+            renderHomeRoutes();
+            if (isAdminLoggedIn) renderAdminRoutes();
+          }
+        },
+        (err) => {
+          console.error("讀取路線資料失敗：", err);
+        }
+      );
+    }
+
+    function updateDbBanner(isCloud) {
+      const banner = document.getElementById('db-mode-banner');
+      const text = document.getElementById('db-mode-text');
+      if (isCloud) {
+        banner.className = "mb-6 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex items-start gap-2.5";
+        text.innerHTML = '<strong><i class="fa-solid fa-cloud-check mr-1"></i>雲端資料庫已連線：</strong>所有路線設定與過關人數皆即時同步。';
+      } else {
+        banner.className = "mb-6 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm flex items-start gap-2.5";
+        text.innerHTML = '<strong>本機預覽模式：</strong>目前資料暫存於您的瀏覽器中。上傳至 GitHub Pages 時，只要在程式頂部填入您的 <code>USER_FIREBASE_CONFIG</code>，即可啟用多人即時同步。';
+      }
+    }
+
+    // 判斷網址參數 ?route=xxx
+    async function routeDispatcher() {
+      const params = new URLSearchParams(window.location.search);
+      const routeId = params.get('route');
+
+      if (routeId) {
+        await handlePlayerCheckIn(routeId);
+      } else {
+        switchView('home');
+        renderHomeRoutes();
+      }
+    }
+
+    // 視圖切換
+    window.switchView = function(viewName) {
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('player-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.add('hidden');
+
+      if (viewName === 'home') {
+        document.getElementById('home-view').classList.remove('hidden');
+        renderHomeRoutes();
+      } else if (viewName === 'player') {
+        document.getElementById('player-view').classList.remove('hidden');
+      } else if (viewName === 'admin') {
+        document.getElementById('admin-view').classList.remove('hidden');
+        renderAdminRoutes();
+      }
+    };
+
+    // 玩家通關報到邏輯（含防重複重整與額滿判斷）
+    async function handlePlayerCheckIn(routeId) {
+      switchView('player');
+      const localRecordKey = CLEARED_PREFIX + routeId;
+      let previousRank = null;
+      try {
+        previousRank = localStorage.getItem(localRecordKey);
+      } catch (e) {}
+
+      let routeData = routesCache.find(r => r.id === routeId);
+
+      // 若找不到該路線
+      if (!routeData) {
+        renderPlayerResult({
+          status: 'notfound',
+          routeName: '未知路線',
+          message: '找不到這條尋寶路線，請確認您點選的通關連結是否正確。',
+          fullMessage: '',
+          count: 0,
+          limit: 0,
+          rank: null
+        });
+        return;
+      }
+
+      // 已經在本裝置通關過（避免重新整理洗人數）
+      if (previousRank) {
+        renderPlayerResult({
+          status: 'already',
+          routeName: routeData.name,
+          message: routeData.message || '您已完成本路線挑戰！',
+          fullMessage: routeData.fullMessage || '',
+          count: routeData.count,
+          limit: routeData.limit,
+          rank: previousRank
+        });
+        return;
+      }
+
+      // 首次通關：執行交易 +1
+      if (useFirebase && currentUser) {
+        try {
+          const docRef = doc(getRoutesCollectionRef(), routeId);
+          const result = await runTransaction(db, async (transaction) => {
+            const sfDoc = await transaction.get(docRef);
+            if (!sfDoc.exists()) throw new Error("NOT_FOUND");
+            const data = sfDoc.data();
+            const currentCount = Number(data.count || 0);
+            const limit = Number(data.limit || 0);
+
+            if (currentCount >= limit) {
+              return { status: 'full', data, rank: null };
+            }
+            const newCount = currentCount + 1;
+            transaction.update(docRef, { count: newCount });
+            return { status: 'success', data: { ...data, count: newCount }, rank: newCount };
+          });
+
+          if (result.status === 'success') {
+            try { localStorage.setItem(localRecordKey, String(result.rank)); } catch (e) {}
+            triggerConfetti();
+          }
+          renderPlayerResult({
+            status: result.status,
+            routeName: result.data.name,
+            message: result.data.message,
+            fullMessage: result.data.fullMessage || '',
+            count: result.data.count,
+            limit: result.data.limit,
+            rank: result.rank
+          });
+        } catch (err) {
+          console.error("通關交易失敗：", err);
+          showToast("系統忙碌中，請重新整理再試一次");
+        }
+      } else {
+        // 本機預覽模式
+        if (routeData.count >= routeData.limit) {
+          renderPlayerResult({
+            status: 'full',
+            routeName: routeData.name,
+            message: routeData.message,
+            fullMessage: routeData.fullMessage || '',
+            count: routeData.count,
+            limit: routeData.limit,
+            rank: null
+          });
+        } else {
+          routeData.count += 1;
+          saveLocalRoutes(routesCache);
+          try { localStorage.setItem(localRecordKey, String(routeData.count)); } catch (e) {}
+          triggerConfetti();
+          renderPlayerResult({
+            status: 'success',
+            routeName: routeData.name,
+            message: routeData.message,
+            fullMessage: routeData.fullMessage || '',
+            count: routeData.count,
+            limit: routeData.limit,
+            rank: routeData.count
+          });
+        }
+      }
+    }
+
+    function renderPlayerResult({ status, routeName, message, fullMessage, count, limit, rank }) {
+      const banner = document.getElementById('player-banner');
+      const icon = document.getElementById('player-icon');
+      const routeBadge = document.getElementById('player-route-badge');
+      const title = document.getElementById('player-title');
+      const msgEl = document.getElementById('player-message');
+      const rankEl = document.getElementById('player-rank-display');
+      const countEl = document.getElementById('player-count-display');
+      const progressText = document.getElementById('player-progress-text');
+      const progressBar = document.getElementById('player-progress-bar');
+      const tipBox = document.getElementById('player-tip-box');
+
+      routeBadge.textContent = routeName;
+      const pct = limit > 0 ? Math.min(100, Math.round((count / limit) * 100)) : 0;
+      progressText.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+      countEl.textContent = `${count} / ${limit}`;
+
+      if (status === 'success') {
+        banner.className = "px-6 py-5 text-white text-center bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600";
+        icon.innerHTML = '<i class="fa-solid fa-trophy text-amber-300"></i>';
+        title.textContent = "恭喜順利通關！";
+        msgEl.textContent = message;
+        rankEl.textContent = `第 ${rank} 位`;
+        rankEl.className = "text-2xl sm:text-3xl font-black text-emerald-600";
+        tipBox.classList.remove('hidden');
+      } else if (status === 'already') {
+        banner.className = "px-6 py-5 text-white text-center bg-gradient-to-r from-sky-500 to-emerald-500";
+        icon.innerHTML = '<i class="fa-solid fa-circle-check text-amber-200"></i>';
+        title.textContent = "您已完成過關囉！";
+        msgEl.textContent = `${message}（系統偵測到您已領取過通關名次，不重複計數）`;
+        rankEl.textContent = `第 ${rank} 位`;
+        rankEl.className = "text-2xl sm:text-3xl font-black text-sky-600";
+        tipBox.classList.remove('hidden');
+      } else if (status === 'full') {
+        banner.className = "px-6 py-5 text-white text-center bg-gradient-to-r from-rose-500 to-orange-500";
+        icon.innerHTML = '<i class="fa-solid fa-flag-checkered text-white"></i>';
+        title.textContent = "本路線名額已額滿";
+        msgEl.textContent = fullMessage || "非常感謝您的熱情參與！本路線的校慶通關獎勵名額已全數兌換完畢，歡迎繼續挑戰其他路線！";
+        rankEl.textContent = "已額滿";
+        rankEl.className = "text-2xl sm:text-3xl font-black text-rose-600";
+        tipBox.classList.add('hidden');
+      } else {
+        banner.className = "px-6 py-5 text-white text-center bg-gradient-to-r from-slate-500 to-slate-600";
+        icon.innerHTML = '<i class="fa-solid fa-circle-question text-white"></i>';
+        title.textContent = "找不到路線";
+        msgEl.textContent = message;
+        rankEl.textContent = "-";
+        countEl.textContent = "- / -";
+        tipBox.classList.add('hidden');
+      }
+    }
+
+    // 渲染首頁路線卡片
+    function renderHomeRoutes() {
+      const grid = document.getElementById('home-routes-grid');
+      if (!grid) return;
+
+      if (routesCache.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400">目前尚未設定任何尋寶路線</div>`;
+        return;
+      }
+
+      grid.innerHTML = routesCache.map((r, idx) => {
+        const isFull = r.count >= r.limit;
+        const pct = r.limit > 0 ? Math.min(100, Math.round((r.count / r.limit) * 100)) : 0;
+        const badgeColor = isFull
+          ? 'bg-rose-100 text-rose-600'
+          : 'bg-emerald-100 text-emerald-700';
+        const statusText = isFull ? '已額滿' : '進行中';
+
+        return `
+          <div class="rounded-2xl border ${isFull ? 'border-rose-100 bg-rose-50/30' : 'border-emerald-100 bg-emerald-50/20'} p-5 flex flex-col justify-between transition hover:shadow-md">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-black text-slate-400">路線 ${idx + 1}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${badgeColor}">${statusText}</span>
+              </div>
+              <h3 class="text-lg font-black text-slate-800 mb-1">${escapeHtml(r.name)}</h3>
+              <p class="text-xs text-slate-500 line-clamp-2 mb-4">${escapeHtml(r.message)}</p>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                <span>已過關人數</span>
+                <span class="${isFull ? 'text-rose-600' : 'text-emerald-600'}">${r.count} / ${r.limit}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden mb-3">
+                <div class="h-full ${isFull ? 'bg-rose-500' : 'bg-gradient-to-r from-emerald-500 to-teal-400'} rounded-full transition-all" style="width: ${pct}%"></div>
+              </div>
+              <button onclick="simulateEnterRoute('${r.id}')" class="w-full py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 hover:border-emerald-400 hover:text-emerald-600 text-slate-600 transition cursor-pointer">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> 模擬點選此通關連結
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.simulateEnterRoute = function(routeId) {
+      if (!window.location.href.startsWith('blob:')) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('route', routeId);
+          window.history.pushState({}, '', url);
+        } catch (e) {
+          // 忽略部分受限環境下的 history 操作錯誤
+        }
+      }
+      handlePlayerCheckIn(routeId);
+    };
+
+    // 管理者登入與驗證
+    window.openLoginModal = function() {
+      document.getElementById('login-error-msg').classList.add('hidden');
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-password-input').focus(), 100);
+    };
+
+    window.closeLoginModal = function() {
+      document.getElementById('login-modal').classList.add('hidden');
+    };
+
+    window.handleAdminLogin = async function(e) {
+      e.preventDefault();
+      const inputVal = document.getElementById('admin-password-input').value.trim();
+      const errEl = document.getElementById('login-error-msg');
+
+      if (verifyAdminPassword(inputVal)) {
+        isAdminLoggedIn = true;
+        closeLoginModal();
+        switchView('admin');
+        showToast("歡迎進入管理者後台");
+      } else {
+        errEl.classList.remove('hidden');
+        document.getElementById('admin-password-input').value = '';
+      }
+    };
+
+    window.logoutAdmin = function() {
+      isAdminLoggedIn = false;
+      if (!window.location.href.startsWith('blob:')) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('route');
+          window.history.pushState({}, '', url);
+        } catch (e) {
+          // 忽略部分受限環境下的 history 操作錯誤
+        }
+      }
+      switchView('home');
+      showToast("已安全登出");
+    };
+
+    // 渲染管理者後台路線清單
+    function renderAdminRoutes() {
+      const container = document.getElementById('admin-routes-list');
+      if (!container) return;
+
+      if (routesCache.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl">目前沒有路線，請點擊上方「新增路線」。</div>`;
+        return;
+      }
+
+      const baseUrl = window.location.href.split('?')[0];
+
+      container.innerHTML = routesCache.map((r, idx) => {
+        const shareLink = `${baseUrl}?route=${encodeURIComponent(r.id)}`;
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/70">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-black">路線 ${idx + 1}</span>
+                <span class="text-xs font-mono text-slate-500">ID: ${escapeHtml(r.id)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="copyShareLink('${escapeJs(shareLink)}')" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition cursor-pointer">
+                  <i class="fa-solid fa-copy mr-1"></i> 複製通關連結
+                </button>
+                <button onclick="resetRouteCount('${escapeJs(r.id)}')" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold transition cursor-pointer">
+                  <i class="fa-solid fa-rotate-left mr-1"></i> 歸零人數
+                </button>
+                <button onclick="deleteRoute('${escapeJs(r.id)}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition cursor-pointer">
+                  <i class="fa-solid fa-trash mr-1"></i> 刪除
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div class="sm:col-span-5">
+                <label class="block text-xs font-bold text-slate-600 mb-1">路線名稱</label>
+                <input id="edit-name-${r.id}" type="text" value="${escapeAttr(r.name)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:border-emerald-500 outline-none" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-bold text-slate-600 mb-1">已過關人數</label>
+                <input id="edit-count-${r.id}" type="number" min="0" value="${r.count}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-emerald-600 focus:border-emerald-500 outline-none" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-xs font-bold text-slate-600 mb-1">人數上限</label>
+                <input id="edit-limit-${r.id}" type="number" min="1" value="${r.limit}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-rose-600 focus:border-emerald-500 outline-none" />
+              </div>
+              <div class="sm:col-span-12">
+                <label class="block text-xs font-bold text-slate-600 mb-1">過關祝賀訊息</label>
+                <textarea id="edit-msg-${r.id}" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:border-emerald-500 outline-none resize-none">${escapeHtml(r.message)}</textarea>
+              </div>
+              <div class="sm:col-span-12">
+                <label class="block text-xs font-bold text-rose-600 mb-1">達標額滿時顯示訊息</label>
+                <textarea id="edit-fullmsg-${r.id}" rows="2" placeholder="當過關人數達到上限時顯示的內容（未填寫則顯示預設訊息）" class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/40 text-sm focus:border-rose-500 outline-none resize-none">${escapeHtml(r.fullMessage || '')}</textarea>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+              <div class="text-xs text-slate-500 truncate max-w-full sm:max-w-lg font-mono bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+                ${escapeHtml(shareLink)}
+              </div>
+              <button onclick="saveRouteChanges('${escapeJs(r.id)}')" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer shrink-0">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> 儲存此路線設定
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 管理者操作：儲存修改
+    window.saveRouteChanges = async function(routeId) {
+      const name = document.getElementById(`edit-name-${routeId}`).value.trim() || "未命名路線";
+      const count = Math.max(0, parseInt(document.getElementById(`edit-count-${routeId}`).value, 10) || 0);
+      const limit = Math.max(1, parseInt(document.getElementById(`edit-limit-${routeId}`).value, 10) || 50);
+      const message = document.getElementById(`edit-msg-${routeId}`).value.trim();
+      const fullMessage = document.getElementById(`edit-fullmsg-${routeId}`).value.trim();
+
+      const updated = { id: routeId, name, count, limit, message, fullMessage };
+
+      if (useFirebase && currentUser) {
+        try {
+          await setDoc(doc(getRoutesCollectionRef(), routeId), updated);
+          showToast("已儲存並同步至雲端！");
+        } catch (e) {
+          showToast("儲存失敗，請稍後再試");
+        }
+      } else {
+        const idx = routesCache.findIndex(r => r.id === routeId);
+        if (idx !== -1) routesCache[idx] = updated;
+        saveLocalRoutes(routesCache);
+        renderAdminRoutes();
+        showToast("已儲存路線設定！");
+      }
+    };
+
+    // 管理者操作：新增路線
+    window.addNewRoute = async function() {
+      const newId = "route" + Date.now().toString().slice(-5);
+      const newRoute = {
+        id: newId,
+        name: `新尋寶路線 ${routesCache.length + 1}`,
+        count: 0,
+        limit: 50,
+        message: "恭喜你順利完成尋寶任務！請至服務台兌換校慶紀念品。",
+        fullMessage: "非常感謝您的熱情參與！本路線的校慶通關獎勵名額已全數兌換完畢，歡迎繼續挑戰其他路線！"
+      };
+
+      if (useFirebase && currentUser) {
+        try {
+          await setDoc(doc(getRoutesCollectionRef(), newId), newRoute);
+          showToast("已新增路線");
+        } catch (e) {
+          showToast("新增失敗");
+        }
+      } else {
+        routesCache.push(newRoute);
+        saveLocalRoutes(routesCache);
+        renderAdminRoutes();
+        showToast("已新增路線");
+      }
+    };
+
+    // 管理者操作：刪除路線
+    window.deleteRoute = async function(routeId) {
+      if (useFirebase && currentUser) {
+        try {
+          await deleteDoc(doc(getRoutesCollectionRef(), routeId));
+          showToast("已刪除路線");
+        } catch (e) {
+          showToast("刪除失敗");
+        }
+      } else {
+        routesCache = routesCache.filter(r => r.id !== routeId);
+        saveLocalRoutes(routesCache);
+        renderAdminRoutes();
+        showToast("已刪除路線");
+      }
+    };
+
+    // 管理者操作：歸零人數
+    window.resetRouteCount = async function(routeId) {
+      const target = routesCache.find(r => r.id === routeId);
+      if (!target) return;
+      target.count = 0;
+
+      if (useFirebase && currentUser) {
+        try {
+          await setDoc(doc(getRoutesCollectionRef(), routeId), target);
+          try { localStorage.removeItem(CLEARED_PREFIX + routeId); } catch (e) {}
+          showToast("已將該路線人數歸零");
+        } catch (e) {
+          showToast("操作失敗");
+        }
+      } else {
+        saveLocalRoutes(routesCache);
+        try { localStorage.removeItem(CLEARED_PREFIX + routeId); } catch (e) {}
+        renderAdminRoutes();
+        showToast("已將該路線人數歸零（並清除本機測試紀錄）");
+      }
+    };
+
+    // 複製連結（使用 execCommand 相容 iframe 環境）
+    window.copyShareLink = function(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast("已複製通關連結！");
+      } catch (e) {
+        showToast("複製失敗，請手動選取複製");
+      }
+      document.body.removeChild(textarea);
+    };
+
+    // 提示訊息 Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // 喜氣彩帶效果
+    function triggerConfetti() {
+      const colors = ['#10b981', '#f59e0b', '#ef4444', '#ec4899', '#3b82f6'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        piece.style.animationDelay = (Math.random() * 0.6) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4500);
+      }
+    }
+
+    // 安全跳脫工具
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+    function escapeJs(str) {
+      return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    // 啟動應用
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
